@@ -1,5 +1,6 @@
 let state = freshState();
 let timer = null;
+let analogyIdx = 0;
 
 const el = (id) => document.getElementById(id);
 
@@ -32,16 +33,36 @@ function computePlan() {
   return { asset, stopPreset, tpPreset, stopTicks, tpTicks, riskBudget, perUnitRisk, maxUnits, beTicks };
 }
 
-function setActionGuide(key) {
-  state.activeActionKey = key;
-  const info = BUTTON_EXPLANATIONS[key] || BUTTON_EXPLANATIONS.ENTER;
+function renderActionGuide() {
+  const info = BUTTON_EXPLANATIONS[state.activeActionKey] || BUTTON_EXPLANATIONS.ENTER;
+  const list = info.analogies || [];
+  const safeIdx = list.length ? analogyIdx % list.length : 0;
+  const active = list[safeIdx] || { label: "Ejemplo", text: "" };
+
   el("guideTitle").textContent = info.title;
   el("guideMarket").textContent = info.whatItDoes;
-  el("analogyTag").textContent = info.analogyTag;
-  el("analogyText").textContent = info.analogy;
+  el("analogyTag").textContent = `${active.label} (${safeIdx + 1}/${list.length || 1})`;
+  el("analogyText").textContent = active.text;
   el("tensionPct").textContent = `${info.tension}%`;
   el("tensionBar").style.width = `${info.tension}%`;
   el("tensionBar").style.background = info.color;
+
+  el("analogyList").innerHTML = list
+    .map((item, idx) => `<li${idx === safeIdx ? ' style="color:#fff; font-weight:600;"' : ""}><strong>${item.label}:</strong> ${item.text}</li>`)
+    .join("");
+}
+
+function setActionGuide(key) {
+  state.activeActionKey = key;
+  analogyIdx = 0;
+  renderActionGuide();
+}
+
+function cycleAnalogy() {
+  const info = BUTTON_EXPLANATIONS[state.activeActionKey] || BUTTON_EXPLANATIONS.ENTER;
+  const total = (info.analogies || []).length || 1;
+  analogyIdx = (analogyIdx + 1) % total;
+  renderActionGuide();
 }
 
 function adjustDiscipline(delta, reason) {
@@ -258,9 +279,10 @@ function drawChart() {
 }
 
 function renderGlossary() {
-  el("glossaryGrid").innerHTML = GLOSSARY_TERMS.map(
-    (item) => `<div class="gloss-item"><strong>${item.term}</strong><div style="margin-top:0.2rem; color:#cdd8e5;">${item.plain}</div></div>`
-  ).join("");
+  el("glossaryGrid").innerHTML = GLOSSARY_TERMS.map((item) => {
+    const exHtml = (item.examples || []).map((ex) => `<li>${ex}</li>`).join("");
+    return `<div class="gloss-item"><strong>${item.term}</strong><div style="margin-top:0.2rem; color:#dbe5f0;">${item.plain}</div><ul class="analogy-list">${exHtml}</ul></div>`;
+  }).join("");
 }
 
 function renderQuiz() {
@@ -332,6 +354,7 @@ function render() {
   el("btnTp").disabled = state.locked || !hasPos || blockedByQuiz;
   el("btnSl").disabled = state.locked || !hasPos || blockedByQuiz;
 
+  renderActionGuide();
   renderQuiz();
   drawChart();
 }
@@ -340,6 +363,7 @@ function bind() {
   el("assetSelect").onchange = render;
   el("stopPresetSelect").onchange = render;
   el("tpPresetSelect").onchange = render;
+  el("btnCycleAnalogy").onclick = cycleAnalogy;
   el("btnEnter").onclick = onEnter;
   el("btnNext").onclick = onNext;
   el("btnBe").onclick = onBe;
@@ -350,9 +374,10 @@ function bind() {
     if (timer) clearInterval(timer);
     timer = null;
     state = freshState();
+    analogyIdx = 0;
     el("log").textContent = "";
     setActionGuide("ENTER");
-    logLine("Juego reiniciado desde el Minijuego 1/6.");
+    logLine("Juego reiniciado con múltiples ejemplos cotidianos por acción.");
     render();
   };
   window.onresize = drawChart;
@@ -361,5 +386,5 @@ function bind() {
 renderGlossary();
 bind();
 setActionGuide("ENTER");
-logLine("Cargados 6 minijuegos, retos rápidos al cerrar cada etapa y glosario interactivo.");
+logLine("Cargados múltiples ejemplos cotidianos por acción y término del glosario.");
 render();

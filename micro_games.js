@@ -11,63 +11,130 @@ const TP_PRESETS = {
 };
 
 const GLOSSARY_TERMS = [
-  { term: "Tick", plain: "El salto mínimo de precio permitido en el contrato. Multiplicado por el valor del tick y las unidades define cuánto cambia tu dinero." },
-  { term: "Stop-Loss (Red)", plain: "El límite máximo de pérdida fijado antes de entrar. Como cortar un cable a tiempo para que no arda el resto." },
-  { term: "Take Profit (Meta)", plain: "El punto donde decides cobrar la ganancia prevista antes de que el precio gire en tu contra." },
-  { term: "Breakeven (Punto cero)", plain: "Mover tu salida cerca de la entrada (contando comisión) para no perder si gira; si lo pones muy pronto, un bache normal te saca." },
-  { term: "FOMO", plain: "Entrar por miedo a quedarte fuera tras una vela grande ya estirada, justo cuando el margen suele ser peor." },
-  { term: "Revenge trading", plain: "Operar rápido y con más impulso justo tras una pérdida para intentar 'recuperar ya', normalmente empeorando la sesión." },
-  { term: "Slippage (Deslizamiento)", plain: "La diferencia entre el precio que esperabas al ejecutar y el precio real al que se cierra cuando el mercado corre o hay poca liquidez." }
+  {
+    term: "Tick",
+    plain: "El salto mínimo de precio permitido en el contrato. Multiplicado por el valor del tick y las unidades define cuánto cambia tu dinero.",
+    examples: [
+      "Como cada escalón de una báscula o cada punto de un marcador: si subes de 1 en 1 o de 5 en 5 cambia mucho el peso total.",
+      "Un paso pequeño puede parecer insignificante, pero repetido muchas veces o con mucha carga suma rápido."
+    ]
+  },
+  {
+    term: "Stop-Loss (Red)",
+    plain: "El límite máximo de pérdida fijado antes de entrar para cortar el daño si la idea falla.",
+    examples: [
+      "Como poner un fusible o un cortafuegos: si la corriente se pasa, salta antes de quemar toda la instalación.",
+      "Como decidir hasta dónde mojarse en la lluvia o cuánto gastar en una salida antes de empezar."
+    ]
+  },
+  {
+    term: "Take Profit (Meta)",
+    plain: "El punto donde decides cobrar la ganancia prevista antes de que el precio gire en tu contra.",
+    examples: [
+      "Como sacar una tanda de la plancha o del horno en su punto exacto, sin esperar un minuto de más por codicia.",
+      "Como cobrar un bote o cerrar una venta cuando ya cumplió el objetivo previsto."
+    ]
+  },
+  {
+    term: "Breakeven (Punto cero)",
+    plain: "Mover tu salida cerca de la entrada (contando comisión) para no perder si gira; si lo pones muy pronto, un bache normal te saca.",
+    examples: [
+      "Como poner un tope en la puerta a mitad de camino para que no se cierre de golpe, pero si lo pones demasiado pegado cualquier brisa la traba.",
+      "Como intentar salir a cero en una partida tras ir ganando un poco: si el margen es muy estrecho, una mínima vibración te deja fuera."
+    ]
+  },
+  {
+    term: "FOMO",
+    plain: "Entrar por miedo a quedarte fuera tras una vela grande ya estirada, justo cuando el margen suele ser peor.",
+    examples: [
+      "Correr a pillar el autobús cuando ya está arrancando y alejándose de la parada.",
+      "Meterte a comprar algo de moda cuando todo el mundo ya lo ha subido de precio y el tirón está cansado."
+    ]
+  },
+  {
+    term: "Revenge trading",
+    plain: "Operar rápido y con más impulso justo tras una pérdida para intentar 'recuperar ya', normalmente empeorando la sesión.",
+    examples: [
+      "Cuando se te cae un vaso o se rompe algo por prisa y, en vez de parar, te pones a recogerlo a toda velocidad tirando otra cosa.",
+      "Subir la apuesta tras perder una mano solo para quitarte el mal sabor de boca, sin mirar si la jugada merece la pena."
+    ]
+  },
+  {
+    term: "Slippage (Deslizamiento)",
+    plain: "La diferencia entre el precio que esperabas al ejecutar y el precio real al que se cierra cuando el mercado corre o hay poca liquidez.",
+    examples: [
+      "Pedir un taxi en hora punta o con lluvia: el trayecto o el tiempo de espera cambia respecto a un día tranquilo.",
+      "Intentar frenar sobre suelo húmedo o gravilla: aunque pises el freno en el mismo punto, el coche recorre un poco más."
+    ]
+  }
 ];
 
 const BUTTON_EXPLANATIONS = {
   ENTER: {
     title: "Abrir posición (Entrar)",
     whatItDoes: "Tomas una postura al alza en este escenario aplicando el tamaño calculado y el peaje de comisión.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Poner en marcha una tarea o dar el primer paso tras mirar el terreno: si entras con medida, sabes cuánto arriesgas antes de que pase nada.",
     tension: 40,
-    color: "#388bfd"
+    color: "#388bfd",
+    analogies: [
+      { label: "Cocina / ritmo", text: "Poner la cantidad justa de ingrediente y fuego antes de empezar: si entras con medida, sabes qué pasa si algo se tuerce." },
+      { label: "Conducción", text: "Incorporarte a una vía mirando el espejo y midiendo tu espacio, en vez de lanzarte a ciegas." },
+      { label: "Presupuesto", text: "Separar el dinero de una salida antes de entrar al local para no gastar más de la cuenta." }
+    ]
   },
   NEXT: {
     title: "Observar siguiente turno",
     whatItDoes: "Avanzas una vela o pasas al siguiente minijuego sin forzar una entrada precipitada.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Esperar unos segundos a que pase una ráfaga o se aclare la vista antes de cruzar: no operar también es una decisión.",
     tension: 22,
-    color: "#2ea043"
+    color: "#2ea043",
+    analogies: [
+      { label: "Tráfico / cruce", text: "Esperar dos segundos a que pase una ráfaga o se despeje el cruce antes de avanzar." },
+      { label: "Taller / herramienta", text: "Mirar cómo asienta una pieza o una guía antes de apretar del todo." },
+      { label: "Estrategia", text: "Recordar que quedarse quieto también es una jugada válida cuando el escenario no está claro." }
+    ]
   },
   BE: {
     title: "Llevar red a punto cero (Breakeven)",
     whatItDoes: "Subes tu límite de salida cerca del punto de entrada (contando comisión) para intentar no perder si el precio vuelve.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Asegurar el candado de la puerta a medio camino: protege de un giro brusco, pero si lo pones demasiado pegado un simple bache te deja fuera.",
     tension: 58,
-    color: "#d29922"
+    color: "#d29922",
+    analogies: [
+      { label: "Olla a presión", text: "Abrir o ajustar la válvula demasiado pronto cada vez que burbujea: cortas el ritmo antes de que termine el proceso." },
+      { label: "Travesía / escalada", text: "Asegurar el anclaje: si está bien colocado te protege, pero si lo pones demasiado justo cualquier tirón te frena." },
+      { label: "Ruido diario", text: "Confundir un pequeño bache del camino con un cambio total de dirección." }
+    ]
   },
   MOVE_STOP: {
     title: "Alejar el golpe en contra (Mover stop)",
     whatItDoes: "Empujas tu límite de pérdida más lejos para no asumir el corte previsto, aumentando el riesgo de la jugada.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Subir el fuego cuando ya se está pegando el fondo en vez de apartar la olla: buscas alivio momentáneo y agrandas el daño.",
     tension: 92,
-    color: "#f85149"
+    color: "#f85149",
+    analogies: [
+      { label: "Fuego en la base", text: "Subir más el fuego cuando la comida ya se está pegando abajo: no arregla el error y agranda el estropicio." },
+      { label: "Freno / distancia", text: "Decir 'freno un poco más tarde' cuando ya vas pasado de velocidad en una curva." },
+      { label: "Deuda / impulso", text: "Tapar un agujero abriendo uno mayor esperando que cambie la suerte." }
+    ]
   },
   TP: {
     title: "Cobrar objetivo (Take Profit)",
     whatItDoes: "Cierras la operación ganando el tramo previsto y restando la comisión de ida y vuelta.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Retirar a tiempo lo que ya está en su punto antes de que se enfríe o se pase.",
     tension: 28,
-    color: "#2ea043"
+    color: "#2ea043",
+    analogies: [
+      { label: "Punto de cocción", text: "Retirar el plato justo cuando está hecho, sin dejarlo pasar por intentar sacarle un extra." },
+      { label: "Meta fijada", text: "Cumplir lo planeado y recoger el resultado en vez de alargar hasta que se tuerza." },
+      { label: "Cierre limpio", text: "Anotar la ganancia neta tras descontar el coste real de haber operado." }
+    ]
   },
   SL: {
     title: "Cortar en pérdida (Stop-Loss)",
     whatItDoes: "Cierras asumiendo la pérdida planificada para frenar el golpe y activas la pausa anti-revenge.",
-    analogyTag: "Equivale en lo cotidiano a...",
-    analogy: "Bajar el ritmo y parar un momento cuando algo sale mal para no encadenar fallos por prisa.",
     tension: 82,
-    color: "#f85149"
+    color: "#f85149",
+    analogies: [
+      { label: "Freno de mano", text: "Tirar del freno a tiempo cuando la cuesta se empina para no perder el control del vehículo." },
+      { label: "Hora punta", text: "Parar diez segundos a ordenar la mesa tras un fallo en cadena en vez de seguir corriendo a ciegas." },
+      { label: "Corte limpio", text: "Aceptar una pérdida pequeña y prevista para proteger el resto del saldo." }
+    ]
   }
 };
 
@@ -106,7 +173,7 @@ const MINI_GAMES = [
         { label: "Un simple respiro del mercado puede sacarte fuera antes de llegar a la meta", correct: true },
         { label: "El mercado deja de moverse hacia atrás por seguridad", correct: false }
       ],
-      feedbackOk: "Exacto: como cerrar la tapa de una olla antes de tiempo, un retroceso normal te deja fuera.",
+      feedbackOk: "Exacto: como ajustar un tope demasiado estrecho, un retroceso normal te deja fuera.",
       feedbackBad: "El precio no se frena porque pongas la salida a cero; si hay ruido normal, puede tocarte antes."
     }
   },
