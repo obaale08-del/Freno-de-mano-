@@ -16,6 +16,11 @@
       <button class="b-small b-mut" id="btnReset">Reiniciar</button>
     </header>
 
+    <nav class="mode-bar" aria-label="Modos de juego">
+      <button class="mode-btn active" id="modeGamesBtn">Modo 1 · Minijuegos de conducta</button>
+      <button class="mode-btn" id="modeLevelsBtn">Modo 2 · Niveles de contratos (Nano / Micro / Mini)</button>
+    </nav>
+
     <div id="lockBanner" class="banner banner-bad"></div>
     <div id="posBanner" class="banner banner-pos"></div>
 
@@ -48,7 +53,10 @@
               <button class="b-small b-mut" id="btnCycleAnalogy">Otro ejemplo</button>
             </div>
             <div id="analogyText"></div>
-            <ul class="analogy-list" id="analogyList"></ul>
+            <details class="all-examples">
+              <summary>Ver todos los ejemplos de este caso</summary>
+              <ul class="analogy-list" id="analogyList"></ul>
+            </details>
           </div>
           <div class="meter-wrap">
             <div class="meter-head">
@@ -63,13 +71,16 @@
       </div>
 
       <div class="card">
-        <div class="title-sm">Elige tu postura (sin números a ciegas)</div>
+        <div class="title-sm">Elige tu postura y contrato</div>
         <div class="row">
-          <label for="assetSelect">Mercado</label>
+          <label for="assetSelect">Contrato</label>
           <select id="assetSelect">
-            <option value="MES">MES (Índice S&P · $1.25/tick)</option>
-            <option value="MNQ">MNQ (Índice Nasdaq · $0.50/tick)</option>
-            <option value="ACC">ACC-SIM (Acción · $1.00/tramo)</option>
+            <option value="NES">NES · Nano S&amp;P ($0.25/tick)</option>
+            <option value="NNQ">NNQ · Nano Nasdaq ($0.10/tick)</option>
+            <option value="MES" selected>MES · Micro S&amp;P ($1.25/tick)</option>
+            <option value="MNQ">MNQ · Micro Nasdaq ($0.50/tick)</option>
+            <option value="ES">ES · Mini S&amp;P ($12.50/tick)</option>
+            <option value="NQ">NQ · Mini Nasdaq ($5.00/tick)</option>
           </select>
         </div>
         <div class="row">
@@ -96,7 +107,7 @@
     <section class="action-grid">
       <button class="act-btn b-ok" id="btnEnter">
         <strong>Abrir posición (Entrar)</strong>
-        <span>Empiezas la jugada con tu red y objetivo elegidos.</span>
+        <span>Empiezas la jugada con tu contrato, red y meta.</span>
       </button>
       <button class="act-btn b-mut" id="btnNext">
         <strong>Esperar / siguiente turno</strong>
@@ -120,6 +131,12 @@
       </button>
     </section>
 
+    <details class="glossary" open>
+      <summary>Guía de futuros y contratos: Mini, Micro y Nano (argumentos y ejemplos cotidianos)</summary>
+      <div id="futuresGuideBox" style="margin-top:0.6rem; font-size:0.84rem;"></div>
+      <div class="scales-grid" id="scalesGrid"></div>
+    </details>
+
     <details class="glossary">
       <summary>Glosario rápido sin manual (toca para abrir o cerrar)</summary>
       <div class="glossary-grid" id="glossaryGrid"></div>
@@ -129,6 +146,7 @@
   </div>
 
   <script src="micro_games.js"></script>
+  <script src="futures_levels.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
 </body>

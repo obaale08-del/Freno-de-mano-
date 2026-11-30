@@ -1,6 +1,8 @@
 let state = freshState();
 let timer = null;
 let analogyIdx = 0;
+let gameMode = "GAMES"; // "GAMES" | "LEVELS"
+let levelIdx = 0;
 
 const el = (id) => document.getElementById(id);
 
@@ -11,6 +13,10 @@ function logLine(msg) {
 
 function currentGame() {
   return MINI_GAMES[state.gameIdx % MINI_GAMES.length];
+}
+
+function currentLevel() {
+  return CONTRACT_LEVELS[levelIdx % CONTRACT_LEVELS.length];
 }
 
 function visibleSeries() {
@@ -41,14 +47,14 @@ function renderActionGuide() {
 
   el("guideTitle").textContent = info.title;
   el("guideMarket").textContent = info.whatItDoes;
-  el("analogyTag").textContent = `${active.label} (${safeIdx + 1}/${list.length || 1})`;
+  el("analogyTag").textContent = `${active.label} · Ejemplo ${safeIdx + 1} de ${list.length || 1}`;
   el("analogyText").textContent = active.text;
   el("tensionPct").textContent = `${info.tension}%`;
   el("tensionBar").style.width = `${info.tension}%`;
   el("tensionBar").style.background = info.color;
 
   el("analogyList").innerHTML = list
-    .map((item, idx) => `<li${idx === safeIdx ? ' style="color:#fff; font-weight:600;"' : ""}><strong>${item.label}:</strong> ${item.text}</li>`)
+    .map((item) => `<li><strong>${item.label}:</strong> ${item.text}</li>`)
     .join("");
 }
 
@@ -153,7 +159,15 @@ function onEnter() {
     tpTicks: plan.tpTicks
   };
 
-  if (fomoHit) {
+  if (gameMode === "LEVELS") {
+    const lvl = currentLevel();
+    const fitScale = lvl.recommendedScale.includes(plan.asset.scale);
+    if (fitScale) {
+      adjustDiscipline(5, `Entraste en ${lvl.title} con escala ${plan.asset.scale} (${units}x ${plan.asset.symbol})`);
+    } else {
+      adjustDiscipline(-6, `Escala ${plan.asset.scale} poco ajustada para ${lvl.title}`);
+    }
+  } else if (fomoHit) {
     adjustDiscipline(-12, `Entraste en vela estirada (FOMO) con ${units}x ${plan.asset.symbol}`);
   } else {
     adjustDiscipline(5, `Entraste con ${units}x ${plan.asset.symbol} (${plan.stopPreset.label})`);
@@ -166,6 +180,17 @@ function onEnter() {
 function onNext() {
   setActionGuide("NEXT");
   if (state.locked || state.quizOpen) return;
+
+  if (gameMode === "LEVELS") {
+    const lvl = currentLevel();
+    levelIdx += 1;
+    state.position = null;
+    adjustDiscipline(4, `Avanzaste desde ${lvl.title} al siguiente nivel`);
+    checkLocks();
+    render();
+    return;
+  }
+
   const g = currentGame();
   if (state.visibleCandles < g.candles.length) {
     state.visibleCandles += 1;
@@ -181,7 +206,7 @@ function onBe() {
   setActionGuide("BE");
   if (state.locked || !state.position || state.quizOpen) return;
   const g = currentGame();
-  const early = g.badge.includes("Minijuego 2/6") && state.visibleCandles < g.candles.length;
+  const early = gameMode === "GAMES" && g.badge.includes("Minijuego 2/6") && state.visibleCandles < g.candles.length;
   if (early) {
     adjustDiscipline(-8, "Subiste a punto cero demasiado pronto en medio del retroceso");
   } else {
@@ -204,7 +229,6 @@ function onClose(mode) {
   setActionGuide(mode === "TP" ? "TP" : "SL");
   if (state.locked || !state.position || state.quizOpen) return;
   const pos = state.position;
-  const plan = computePlan();
   const ticks = mode === "TP" ? pos.tpTicks : -pos.stopTicks;
   const gross = ticks * pos.asset.tickValue * pos.units;
   const fee = pos.asset.commissionRT * pos.units;
@@ -217,6 +241,15 @@ function onClose(mode) {
 
   if (mode === "SL") {
     startCooldown();
+  }
+
+  if (gameMode === "LEVELS") {
+    const lvl = currentLevel();
+    levelIdx += 1;
+    logLine(`Nivel completado -> Pasas a ${currentLevel().title} (desde ${lvl.title}).`);
+    checkLocks();
+    render();
+    return;
   }
 
   if (state.visibleCandles < currentGame().candles.length) {
@@ -278,6 +311,32 @@ function drawChart() {
   });
 }
 
+function renderFuturesGuide() {
+  const fg = FUTURES_GUIDE;
+  const exHtml = (fg.intro.examples || [])
+    .map((e) => `<li><strong>${e.scope}:</strong> ${e.text}</li>`)
+    .join("");
+
+  el("futuresGuideBox").innerHTML =
+    `<strong>${fg.intro.title}</strong><p style="margin:0.3rem 0 0; color:#dbe5f0;">${fg.intro.body}</p>` +
+    `<ul class="analogy-list">${exHtml}</ul>`;
+
+  el("scalesGrid").innerHTML = (fg.scales || [])
+    .map((s) => {
+      const reasonsHtml = (s.reasons || []).map((r) => `<li>${r}</li>`).join("");
+      return (
+        `<div class="scale-card">` +
+        `<div class="scale-badge">${s.badge}</div>` +
+        `<div><strong>${s.name}</strong></div>` +
+        `<div style="margin-top:0.25rem; color:#dbe5f0;">${s.summary}</div>` +
+        `<ul class="scale-reasons">${reasonsHtml}</ul>` +
+        `<div style="color:#ffd666; font-size:0.8rem;"><strong>Cotidiano:</strong> ${s.everyday}</div>` +
+        `</div>`
+      );
+    })
+    .join("");
+}
+
 function renderGlossary() {
   el("glossaryGrid").innerHTML = GLOSSARY_TERMS.map((item) => {
     const exHtml = (item.examples || []).map((ex) => `<li>${ex}</li>`).join("");
@@ -288,7 +347,7 @@ function renderGlossary() {
 function renderQuiz() {
   const g = currentGame();
   const box = el("quizBox");
-  if (!state.quizOpen || state.locked) {
+  if (gameMode !== "GAMES" || !state.quizOpen || state.locked) {
     box.style.display = "none";
     return;
   }
@@ -312,14 +371,33 @@ function renderQuiz() {
   el("quizOptions").appendChild(nextBtn);
 }
 
+function setMode(nextMode) {
+  gameMode = nextMode;
+  state.position = null;
+  state.quizOpen = false;
+  state.quizResultText = "";
+  el("modeGamesBtn").classList.toggle("active", gameMode === "GAMES");
+  el("modeLevelsBtn").classList.toggle("active", gameMode === "LEVELS");
+  logLine(gameMode === "LEVELS" ? "Modo 2 activado: Niveles de contratos (Nano / Micro / Mini)." : "Modo 1 activado: Minijuegos de conducta.");
+  render();
+}
+
 function render() {
-  const g = currentGame();
   const plan = computePlan();
   const loss = Math.max(0, state.startBalance - state.balance);
 
-  el("gameBadge").textContent = g.badge;
-  el("gamePrompt").textContent = g.prompt;
-  el("gameHint").textContent = g.hint;
+  if (gameMode === "LEVELS") {
+    const lvl = currentLevel();
+    el("gameBadge").textContent = `${lvl.title} · Escalas sugeridas: ${lvl.recommendedScale.join(" / ")}`;
+    el("gamePrompt").textContent = lvl.mission;
+    el("gameHint").textContent = `${lvl.tip} · Ejemplo cotidiano: ${lvl.everyday}`;
+  } else {
+    const g = currentGame();
+    el("gameBadge").textContent = g.badge;
+    el("gamePrompt").textContent = g.prompt;
+    el("gameHint").textContent = g.hint;
+  }
+
   el("presetPlain").textContent = `${plan.stopPreset.plain} ${plan.tpPreset.plain}`;
 
   el("valBalance").textContent = "$" + state.balance.toFixed(2);
@@ -330,7 +408,7 @@ function render() {
 
   const estGain = (plan.tpTicks * plan.asset.tickValue - plan.asset.commissionRT).toFixed(2);
   el("summaryBox").innerHTML =
-    `Presupuesto máx. (${state.riskPct}%): <strong>$${plan.riskBudget.toFixed(2)}</strong><br>` +
+    `Escala elegida: <strong>${plan.asset.scale}</strong> · Presupuesto (${state.riskPct}%): <strong>$${plan.riskBudget.toFixed(2)}</strong><br>` +
     `Si salta la red (${plan.stopTicks} ticks + com.): <strong>-$${plan.perUnitRisk.toFixed(2)}</strong> / ud.<br>` +
     `Si llega a meta (${plan.tpTicks} ticks - com.): <strong>+$${estGain}</strong> / ud.<br>` +
     `Tamaño prudente máx.: <strong>${plan.maxUnits}</strong> ud. · Peaje mínimo BE: <strong>~${plan.beTicks} tick(s)</strong>`;
@@ -342,7 +420,7 @@ function render() {
   const posBanner = el("posBanner");
   posBanner.style.display = !state.locked && state.position ? "block" : "none";
   if (!state.locked && state.position) {
-    posBanner.textContent = `Jugada abierta: ${state.position.units}x ${state.position.asset.symbol} · Red a ${state.position.stopTicks} ticks · Meta a ${state.position.tpTicks} ticks`;
+    posBanner.textContent = `Jugada abierta: ${state.position.units}x ${state.position.asset.symbol} (${state.position.asset.scale}) · Red ${state.position.stopTicks} ticks · Meta ${state.position.tpTicks} ticks`;
   }
 
   const hasPos = Boolean(state.position);
@@ -360,6 +438,8 @@ function render() {
 }
 
 function bind() {
+  el("modeGamesBtn").onclick = () => setMode("GAMES");
+  el("modeLevelsBtn").onclick = () => setMode("LEVELS");
   el("assetSelect").onchange = render;
   el("stopPresetSelect").onchange = render;
   el("tpPresetSelect").onchange = render;
@@ -374,17 +454,22 @@ function bind() {
     if (timer) clearInterval(timer);
     timer = null;
     state = freshState();
+    levelIdx = 0;
+    gameMode = "GAMES";
     analogyIdx = 0;
+    el("modeGamesBtn").classList.add("active");
+    el("modeLevelsBtn").classList.remove("active");
     el("log").textContent = "";
     setActionGuide("ENTER");
-    logLine("Juego reiniciado con múltiples ejemplos cotidianos por acción.");
+    logLine("Juego reiniciado.");
     render();
   };
   window.onresize = drawChart;
 }
 
+renderFuturesGuide();
 renderGlossary();
 bind();
 setActionGuide("ENTER");
-logLine("Cargados múltiples ejemplos cotidianos por acción y término del glosario.");
+logLine("Cargados futuros (Nano / Micro / Mini), guía explicativa y modo por niveles.");
 render();

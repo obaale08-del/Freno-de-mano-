@@ -101,7 +101,7 @@ canvas {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
 .tag {
@@ -112,10 +112,20 @@ canvas {
   color: #ffd666;
 }
 
+details.all-examples {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+details.all-examples summary {
+  cursor: pointer;
+  user-select: none;
+}
+
 .analogy-list {
-  margin: 0.45rem 0 0;
+  margin: 0.4rem 0 0;
   padding-left: 1.1rem;
-  font-size: 0.81rem;
   color: #cdd8e5;
 }
 
@@ -240,3 +250,60 @@ pre {
   overflow-y: auto;
   font-size: 0.8rem;
 }
+
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.mode-btn {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.scales-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.scale-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.7rem;
+  font-size: 0.83rem;
+}
+
+.scale-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: #223042;
+  color: #8cc2ff;
+  margin-bottom: 0.35rem;
+}
+
+.scale-reasons {
+  margin: 0.4rem 0;
+  padding-left: 1.05rem;
+  color: #d7e2ee;
+}
+
+.scale-reasons li { margin-bottom: 0.22rem; }
