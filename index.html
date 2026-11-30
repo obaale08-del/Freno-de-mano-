@@ -11,7 +11,7 @@
     <header>
       <div>
         <h1>Freno de Mano</h1>
-        <p class="sub" id="gameBadge">Minijuego 1/4</p>
+        <p class="sub" id="gameBadge">Minijuego 1/6</p>
       </div>
       <button class="b-small b-mut" id="btnReset">Reiniciar</button>
     </header>
@@ -33,6 +33,11 @@
         <div class="box">
           <div class="title-sm" id="gamePrompt"></div>
           <div class="sub" id="gameHint"></div>
+        </div>
+        <div class="box box-quiz" id="quizBox" style="display:none;">
+          <div class="title-sm" id="quizQuestion"></div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div id="quizFeedback" style="margin-top:0.5rem; font-size:0.86rem; font-weight:600;"></div>
         </div>
         <div class="box box-accent">
           <div class="title-sm" id="guideTitle"></div>
@@ -110,6 +115,11 @@
         <span>Asumes la pérdida prevista y activas pausa.</span>
       </button>
     </section>
+
+    <details class="glossary">
+      <summary>Glosario rápido sin manual (toca para abrir o cerrar)</summary>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </details>
 
     <pre id="log"></pre>
   </div>

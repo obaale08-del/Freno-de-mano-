@@ -77,9 +77,39 @@ function startCooldown() {
   }, 1000);
 }
 
+function goToNextGame() {
+  state.position = null;
+  state.quizOpen = false;
+  state.quizResultText = "";
+  state.gameIdx += 1;
+  state.visibleCandles = 2;
+  checkLocks();
+  render();
+}
+
+function openQuizForCurrentGame() {
+  state.position = null;
+  state.quizOpen = true;
+  state.quizResultText = "";
+  render();
+}
+
+function answerQuiz(isCorrect) {
+  const g = currentGame();
+  if (isCorrect) {
+    adjustDiscipline(4, `Reto acertado en ${g.badge}`);
+    state.quizResultText = `✔ ${g.quiz.feedbackOk} (+4 disciplina)`;
+  } else {
+    adjustDiscipline(-4, `Reto fallado en ${g.badge}`);
+    state.quizResultText = `✖ ${g.quiz.feedbackBad} (-4 disciplina)`;
+  }
+  checkLocks();
+  render();
+}
+
 function onEnter() {
   setActionGuide("ENTER");
-  if (state.locked || state.position) return;
+  if (state.locked || state.position || state.quizOpen) return;
 
   if (state.cooldownLeft > 0) {
     adjustDiscipline(-15, `Intento de entrar durante pausa (${state.cooldownLeft}s)`);
@@ -114,26 +144,23 @@ function onEnter() {
 
 function onNext() {
   setActionGuide("NEXT");
-  if (state.locked) return;
+  if (state.locked || state.quizOpen) return;
   const g = currentGame();
   if (state.visibleCandles < g.candles.length) {
     state.visibleCandles += 1;
     adjustDiscipline(2, "Observaste el siguiente turno con calma");
+    checkLocks();
+    render();
   } else {
-    adjustDiscipline(5, `Minijuego superado (${g.badge})`);
-    state.position = null;
-    state.gameIdx += 1;
-    state.visibleCandles = 2;
+    openQuizForCurrentGame();
   }
-  checkLocks();
-  render();
 }
 
 function onBe() {
   setActionGuide("BE");
-  if (state.locked || !state.position) return;
+  if (state.locked || !state.position || state.quizOpen) return;
   const g = currentGame();
-  const early = g.badge.includes("Minijuego 2/4") && state.visibleCandles < g.candles.length;
+  const early = g.badge.includes("Minijuego 2/6") && state.visibleCandles < g.candles.length;
   if (early) {
     adjustDiscipline(-8, "Subiste a punto cero demasiado pronto en medio del retroceso");
   } else {
@@ -145,7 +172,7 @@ function onBe() {
 
 function onMoveStop() {
   setActionGuide("MOVE_STOP");
-  if (state.locked || !state.position) return;
+  if (state.locked || !state.position || state.quizOpen) return;
   state.position.stopTicks += 8;
   adjustDiscipline(-18, "Alejaste el golpe en contra (+8 ticks más de riesgo)");
   checkLocks();
@@ -154,7 +181,7 @@ function onMoveStop() {
 
 function onClose(mode) {
   setActionGuide(mode === "TP" ? "TP" : "SL");
-  if (state.locked || !state.position) return;
+  if (state.locked || !state.position || state.quizOpen) return;
   const pos = state.position;
   const plan = computePlan();
   const ticks = mode === "TP" ? pos.tpTicks : -pos.stopTicks;
@@ -173,13 +200,16 @@ function onClose(mode) {
 
   if (state.visibleCandles < currentGame().candles.length) {
     state.visibleCandles += 1;
+    checkLocks();
+    render();
   } else {
-    state.gameIdx += 1;
-    state.visibleCandles = 2;
+    checkLocks();
+    if (!state.locked) {
+      openQuizForCurrentGame();
+    } else {
+      render();
+    }
   }
-
-  checkLocks();
-  render();
 }
 
 function drawChart() {
@@ -214,8 +244,8 @@ function drawChart() {
     ctx.lineTo(cx, toY(c.l));
     ctx.stroke();
 
-    const top = yOfCandleTop(c, toY);
-    const bot = yOfCandleBot(c, toY);
+    const top = toY(Math.max(c.o, c.c));
+    const bot = toY(Math.min(c.o, c.c));
     ctx.fillStyle = up ? "#2ea043" : "#f85149";
     ctx.fillRect(x, top, bw, Math.max(3, bot - top));
 
@@ -227,8 +257,38 @@ function drawChart() {
   });
 }
 
-function yOfCandleTop(c, toY) { return toY(Math.max(c.o, c.c)); }
-function yOfCandleBot(c, toY) { return toY(Math.min(c.o, c.c)); }
+function renderGlossary() {
+  el("glossaryGrid").innerHTML = GLOSSARY_TERMS.map(
+    (item) => `<div class="gloss-item"><strong>${item.term}</strong><div style="margin-top:0.2rem; color:#cdd8e5;">${item.plain}</div></div>`
+  ).join("");
+}
+
+function renderQuiz() {
+  const g = currentGame();
+  const box = el("quizBox");
+  if (!state.quizOpen || state.locked) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  el("quizQuestion").textContent = g.quiz.question;
+  el("quizFeedback").textContent = state.quizResultText;
+  el("quizOptions").innerHTML = "";
+
+  g.quiz.options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "b-small b-mut";
+    btn.textContent = opt.label;
+    btn.onclick = () => answerQuiz(opt.correct);
+    el("quizOptions").appendChild(btn);
+  });
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "b-small b-blue";
+  nextBtn.textContent = "Pasar al siguiente minijuego";
+  nextBtn.onclick = goToNextGame;
+  el("quizOptions").appendChild(nextBtn);
+}
 
 function render() {
   const g = currentGame();
@@ -264,13 +324,15 @@ function render() {
   }
 
   const hasPos = Boolean(state.position);
-  el("btnEnter").disabled = state.locked || hasPos;
-  el("btnNext").disabled = state.locked;
-  el("btnBe").disabled = state.locked || !hasPos;
-  el("btnMoveStop").disabled = state.locked || !hasPos;
-  el("btnTp").disabled = state.locked || !hasPos;
-  el("btnSl").disabled = state.locked || !hasPos;
+  const blockedByQuiz = state.quizOpen;
+  el("btnEnter").disabled = state.locked || hasPos || blockedByQuiz;
+  el("btnNext").disabled = state.locked || blockedByQuiz;
+  el("btnBe").disabled = state.locked || !hasPos || blockedByQuiz;
+  el("btnMoveStop").disabled = state.locked || !hasPos || blockedByQuiz;
+  el("btnTp").disabled = state.locked || !hasPos || blockedByQuiz;
+  el("btnSl").disabled = state.locked || !hasPos || blockedByQuiz;
 
+  renderQuiz();
   drawChart();
 }
 
@@ -290,13 +352,14 @@ function bind() {
     state = freshState();
     el("log").textContent = "";
     setActionGuide("ENTER");
-    logLine("Juego reiniciado desde el Minijuego 1.");
+    logLine("Juego reiniciado desde el Minijuego 1/6.");
     render();
   };
   window.onresize = drawChart;
 }
 
+renderGlossary();
 bind();
 setActionGuide("ENTER");
-logLine("Cargado modo didáctico con botones explicativos, posturas sin números a ciegas y comparativas cotidianas.");
+logLine("Cargados 6 minijuegos, retos rápidos al cerrar cada etapa y glosario interactivo.");
 render();

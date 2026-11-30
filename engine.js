@@ -20,6 +20,8 @@ function freshState() {
     gameIdx: 0,
     visibleCandles: 2,
     position: null,
-    activeActionKey: "ENTER"
+    activeActionKey: "ENTER",
+    quizOpen: false,
+    quizResultText: ""
   };
 }
