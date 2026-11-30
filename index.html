@@ -3,213 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freno de Mano — Simulador Anti-Tilt y Riesgo</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 1.25rem; background: #0f1318; color: #eef2f6; line-height: 1.45; }
-    .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-    .card { background: #181e26; padding: 0.9rem; border-radius: 8px; border: 1px solid #2a3340; }
-    .label { font-size: 0.8rem; color: #9aa7b8; }
-    .value { font-size: 1.15rem; font-weight: 700; margin-top: 0.2rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
-    button { padding: 0.65rem 0.9rem; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #2f81f7; color: #fff; }
-    .btn-ok { background: #2ea043; color: #fff; }
-    .btn-warn { background: #d29922; color: #111; }
-    .btn-bad { background: #da3633; color: #fff; }
-    .btn-muted { background: #30363d; color: #eef2f6; }
-    .lock-banner { background: #3d1619; border: 1px solid #f85149; color: #ffdcd7; padding: 0.85rem 1rem; border-radius: 8px; margin: 0.75rem 0; display: none; }
-    pre { background: #141920; padding: 0.9rem; border-radius: 8px; border: 1px solid #242c37; max-height: 260px; overflow-y: auto; font-size: 0.85rem; }
-  </style>
+  <title>Freno de Mano — Esqueleto Didáctico</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Freno de Mano</h1>
-  <p id="scenarioTitle">Escenario activo: Esperando decisión — revisa riesgo antes de actuar.</p>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Freno de Mano</h1>
+        <p class="subtitle">Esqueleto didáctico de riesgo, ejecución, breakeven y control emocional</p>
+      </div>
+      <button class="btn-muted" id="btnReset">Reiniciar sesión</button>
+    </header>
 
-  <div id="lockBanner" class="lock-banner"></div>
+    <div id="lockBanner" class="banner banner-lock"></div>
+    <div id="warnBanner" class="banner banner-warn"></div>
 
-  <div class="panel">
-    <div class="card">
-      <div class="label">Saldo neto</div>
-      <div class="value" id="balance">$10,000.00</div>
-    </div>
-    <div class="card">
-      <div class="label">Cabeza fría (Disciplina)</div>
-      <div class="value" id="coldHead">100 / 100</div>
-    </div>
-    <div class="card">
-      <div class="label">Operaciones / Límite</div>
-      <div class="value" id="trades">0 / 6</div>
-    </div>
-    <div class="card">
-      <div class="label">Pérdida diaria / Tope</div>
-      <div class="value" id="dailyLoss">$0.00 / $450.00</div>
-    </div>
-    <div class="card">
-      <div class="label">Enfriamiento anti-revenge</div>
-      <div class="value" id="cooldown">Listo</div>
-    </div>
+    <section class="grid-stats">
+      <div class="card">
+        <div class="card-label">Saldo neto</div>
+        <div class="card-value" id="balanceVal">$10,000.00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Disciplina</div>
+        <div class="card-value" id="disciplineVal">100 / 100</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Operaciones</div>
+        <div class="card-value" id="tradesVal">0 / 6</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pérdida diaria</div>
+        <div class="card-value" id="dailyLossVal">$0.00 / $450.00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pausa anti-revenge</div>
+        <div class="card-value" id="cooldownVal">Listo</div>
+      </div>
+    </section>
+
+    <section class="grid-main">
+      <div>
+        <canvas id="chartCanvas"></canvas>
+        <div class="didactic-box">
+          <div class="didactic-title" id="scenarioTitle">Ronda</div>
+          <div id="scenarioLesson"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="didactic-title">Parámetros y cálculo de riesgo</div>
+        <div class="param-row">
+          <label for="contractSelect">Contrato</label>
+          <select id="contractSelect">
+            <option value="MES">MES ($1.25/tick)</option>
+            <option value="MNQ">MNQ ($0.50/tick)</option>
+            <option value="FDXS">FDXS (€1.00/tick)</option>
+          </select>
+        </div>
+        <div class="param-row">
+          <label for="stopTicksInput">Stop (ticks)</label>
+          <input type="number" id="stopTicksInput" value="16" min="2" max="200" />
+        </div>
+        <div class="param-row">
+          <label for="tpTicksInput">Take Profit (ticks)</label>
+          <input type="number" id="tpTicksInput" value="32" min="2" max="400" />
+        </div>
+        <div class="calc-summary" id="calcSummary"></div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button class="btn-ok" id="btnEnter">Entrar al mercado</button>
+      <button class="btn-muted" id="btnNext">Siguiente vela / ronda</button>
+      <button class="btn-warn" id="btnBe">Mover a Breakeven</button>
+      <button class="btn-bad" id="btnMoveStop">Mover stop en contra</button>
+      <button class="btn-primary" id="btnCloseTp">Cerrar en TP</button>
+      <button class="btn-bad" id="btnCloseSl">Cerrar en Stop</button>
+    </section>
+
+    <pre id="log"></pre>
   </div>
 
-  <div class="controls">
-    <button class="btn-ok" id="btnCleanTrade">Entrada limpia (-$120 stop, +$240 TP)</button>
-    <button class="btn-warn" id="btnFomoTrade">Entrada FOMO tardía (-$180 stop)</button>
-    <button class="btn-bad" id="btnMoveStop">Mover stop en contra (-$220)</button>
-    <button class="btn-warn" id="btnEarlyBe">BE prematuro en ruido (-8 disp.)</button>
-    <button class="btn-muted" id="btnWait">Esperar setup (+5 disp.)</button>
-    <button class="btn-primary" id="btnReset">Reiniciar sesión</button>
-  </div>
-
-  <pre id="log">Sesión iniciada. Reglas: máx. 6 trades, tope pérdida diaria $450, pausa de 8s tras pérdida.</pre>
-
-  <script>
-    const COMMISSION_PER_TRADE = 1.20;
-    const MAX_TRADES = 6;
-    const MAX_DAILY_LOSS = 450;
-    const COOLDOWN_SECONDS = 8;
-
-    let session = createInitialSession();
-    let cooldownTimer = null;
-
-    function createInitialSession() {
-      return {
-        balance: 10000,
-        initialBalance: 10000,
-        coldHead: 100,
-        trades: 0,
-        lastWasLoss: false,
-        cooldownRemaining: 0,
-        locked: false,
-        lockReason: ""
-      };
-    }
-
-    function logMsg(text) {
-      const logEl = document.getElementById("log");
-      const time = new Date().toLocaleTimeString();
-      logEl.textContent = `[${time}] ${text}\n` + logEl.textContent;
-    }
-
-    function checkSessionLocks() {
-      const dailyLoss = Math.max(0, session.initialBalance - session.balance);
-      if (dailyLoss >= MAX_DAILY_LOSS) {
-        session.locked = true;
-        session.lockReason = `Sesión bloqueada: alcanzaste el límite de pérdida diaria ($${dailyLoss.toFixed(2)} / $${MAX_DAILY_LOSS.toFixed(2)}).`;
-      } else if (session.trades >= MAX_TRADES) {
-        session.locked = true;
-        session.lockReason = `Sesión cerrada: completaste el tope máximo de ${MAX_TRADES} operaciones.`;
-      } else if (session.coldHead <= 0) {
-        session.locked = true;
-        session.lockReason = "Sesión bloqueada por TILT: tu marcador de Cabeza fría llegó a 0.";
-      }
-    }
-
-    function startCooldown() {
-      session.cooldownRemaining = COOLDOWN_SECONDS;
-      if (cooldownTimer) clearInterval(cooldownTimer);
-      cooldownTimer = setInterval(() => {
-        session.cooldownRemaining = Math.max(0, session.cooldownRemaining - 1);
-        if (session.cooldownRemaining === 0) {
-          clearInterval(cooldownTimer);
-          cooldownTimer = null;
-        }
-        render();
-      }, 1000);
-    }
-
-    function applyTrade(grossDelta, disciplineDelta, label) {
-      if (session.locked) {
-        logMsg("Acción bloqueada: la sesión ya está cerrada.");
-        return;
-      }
-
-      if (session.cooldownRemaining > 0) {
-        session.coldHead = Math.max(0, session.coldHead - 15);
-        logMsg(`REVENGE / IMPULSO durante pausa (${session.cooldownRemaining}s restantes): -15 disciplina.`);
-        checkSessionLocks();
-        render();
-        return;
-      }
-
-      session.trades += 1;
-      const netDelta = grossDelta - COMMISSION_PER_TRADE;
-      session.balance += netDelta;
-      session.coldHead = Math.max(0, Math.min(100, session.coldHead + disciplineDelta));
-      session.lastWasLoss = netDelta < 0;
-
-      if (session.lastWasLoss) {
-        startCooldown();
-      }
-
-      logMsg(`${label} | Bruto: ${grossDelta >= 0 ? "+" : ""}$${grossDelta.toFixed(2)} | Comisión: -$${COMMISSION_PER_TRADE.toFixed(2)} | Neto: ${netDelta >= 0 ? "+" : ""}$${netDelta.toFixed(2)} | Disp: ${disciplineDelta >= 0 ? "+" : ""}${disciplineDelta}`);
-      checkSessionLocks();
-      render();
-    }
-
-    function render() {
-      const dailyLoss = Math.max(0, session.initialBalance - session.balance);
-      document.getElementById("balance").textContent = "$" + session.balance.toFixed(2);
-      document.getElementById("coldHead").textContent = session.coldHead + " / 100";
-      document.getElementById("trades").textContent = `${session.trades} / ${MAX_TRADES}`;
-      document.getElementById("dailyLoss").textContent = `$${dailyLoss.toFixed(2)} / $${MAX_DAILY_LOSS.toFixed(2)}`;
-      document.getElementById("cooldown").textContent = session.cooldownRemaining > 0 ? `${session.cooldownRemaining}s pausa` : "Listo";
-
-      const banner = document.getElementById("lockBanner");
-      if (session.locked) {
-        banner.style.display = "block";
-        banner.textContent = session.lockReason + " Pulsa 'Reiniciar sesión' para empezar otra práctica.";
-      } else {
-        banner.style.display = "none";
-      }
-
-      const disableActions = session.locked;
-      ["btnCleanTrade", "btnFomoTrade", "btnMoveStop", "btnEarlyBe", "btnWait"].forEach((id) => {
-        document.getElementById(id).disabled = disableActions;
-      });
-    }
-
-    document.getElementById("btnCleanTrade").onclick = () => {
-      const win = Math.random() >= 0.5;
-      if (win) {
-        applyTrade(240, 8, "Operación limpia con R:R 1:2 -> TP alcanzado");
-      } else {
-        applyTrade(-120, 4, "Operación limpia -> Stop inicial respetado");
-      }
-    };
-
-    document.getElementById("btnFomoTrade").onclick = () => {
-      applyTrade(-180, -12, "Entrada FOMO tardía con stop forzado");
-    };
-
-    document.getElementById("btnMoveStop").onclick = () => {
-      applyTrade(-220, -18, "Stop-loss movido en contra -> pérdida ampliada");
-    };
-
-    document.getElementById("btnEarlyBe").onclick = () => {
-      if (session.locked) return;
-      session.coldHead = Math.max(0, session.coldHead - 8);
-      logMsg("Breakeven adelantado en ruido normal (-8 disciplina).");
-      checkSessionLocks();
-      render();
-    };
-
-    document.getElementById("btnWait").onclick = () => {
-      if (session.locked) return;
-      session.coldHead = Math.min(100, session.coldHead + 5);
-      logMsg("Paciencia aplicada: se esperó un setup válido (+5 disciplina).");
-      render();
-    };
-
-    document.getElementById("btnReset").onclick = () => {
-      if (cooldownTimer) clearInterval(cooldownTimer);
-      cooldownTimer = null;
-      session = createInitialSession();
-      document.getElementById("log").textContent = "";
-      logMsg("Nueva sesión reiniciada con $10,000.00 y 100 de Cabeza fría.");
-      render();
-    };
-
-    render();
-  </script>
+  <script src="game.js"></script>
 </body>
 </html>
