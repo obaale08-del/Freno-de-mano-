@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freno de Mano — Esqueleto Didáctico</title>
+  <title>Freno de Mano — Juego Didáctico de Mercado y Disciplina</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,10 +11,21 @@
     <header>
       <div>
         <h1>Freno de Mano</h1>
-        <p class="subtitle">Esqueleto didáctico de riesgo, ejecución, breakeven y control emocional</p>
+        <p class="subtitle">Motor estructural de riesgo y juego didáctico por etapas</p>
       </div>
-      <button class="btn-muted" id="btnReset">Reiniciar sesión</button>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button class="btn-muted" id="intrusiveToggleBtn">Modo intrusivo: ON</button>
+        <button class="btn-muted" id="btnReset">Reiniciar</button>
+      </div>
     </header>
+
+    <section class="stage-bar">
+      <div>
+        <span class="stage-pill" id="stageBadge">Etapa 1 / 5</span>
+        <strong style="margin-left:0.4rem;" id="stageTitle">Título de etapa</strong>
+      </div>
+      <span class="subtitle">Motor activo: riesgo, comisiones, BE y anti-tilt</span>
+    </section>
 
     <div id="lockBanner" class="banner banner-lock"></div>
     <div id="warnBanner" class="banner banner-warn"></div>
@@ -30,7 +41,7 @@
       </div>
       <div class="card">
         <div class="card-label">Operaciones</div>
-        <div class="card-value" id="tradesVal">0 / 6</div>
+        <div class="card-value" id="tradesVal">0 / 8</div>
       </div>
       <div class="card">
         <div class="card-label">Pérdida diaria</div>
@@ -46,19 +57,20 @@
       <div>
         <canvas id="chartCanvas"></canvas>
         <div class="didactic-box">
-          <div class="didactic-title" id="scenarioTitle">Ronda</div>
-          <div id="scenarioLesson"></div>
+          <div class="didactic-title">Explicación del mercado y la regla</div>
+          <div id="stageExplanation"></div>
+          <div class="mission-box" id="stageMission"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="didactic-title">Parámetros y cálculo de riesgo</div>
+        <div class="didactic-title">Motor de cálculo (Riesgo y BE)</div>
         <div class="param-row">
-          <label for="contractSelect">Contrato</label>
-          <select id="contractSelect">
+          <label for="instrumentSelect">Activo</label>
+          <select id="instrumentSelect">
             <option value="MES">MES ($1.25/tick)</option>
             <option value="MNQ">MNQ ($0.50/tick)</option>
-            <option value="FDXS">FDXS (€1.00/tick)</option>
+            <option value="AAPL_CFD">AAPL ($1.00/0.10)</option>
           </select>
         </div>
         <div class="param-row">
@@ -75,7 +87,7 @@
 
     <section class="actions">
       <button class="btn-ok" id="btnEnter">Entrar al mercado</button>
-      <button class="btn-muted" id="btnNext">Siguiente vela / ronda</button>
+      <button class="btn-muted" id="btnNext">Siguiente vela / etapa</button>
       <button class="btn-warn" id="btnBe">Mover a Breakeven</button>
       <button class="btn-bad" id="btnMoveStop">Mover stop en contra</button>
       <button class="btn-primary" id="btnCloseTp">Cerrar en TP</button>
@@ -83,6 +95,18 @@
     </section>
 
     <pre id="log"></pre>
+  </div>
+
+  <div class="overlay" id="instructorModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="modalTitle">Freno de Mano</h2>
+      <p id="modalBody"></p>
+      <p id="modalPenalty" style="font-weight:700; color:#ffd666;"></p>
+      <div class="modal-footer">
+        <button class="btn-muted" id="modalCancel">Frenar y corregir</button>
+        <button class="btn-warn" id="modalConfirm">Asumir y continuar</button>
+      </div>
+    </div>
   </div>
 
   <script src="game.js"></script>
