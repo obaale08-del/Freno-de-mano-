@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freno de Mano — Simulador de Disciplina</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1.5rem; background: #111418; color: #eef2f6; }
+    .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { background: #1a2028; padding: 1rem; border-radius: 8px; border: 1px solid #2b3440; }
+    button { padding: 0.65rem 1rem; margin-right: 0.5rem; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #2f81f7; color: #fff; }
+    .btn-warn { background: #d29922; color: #111; }
+    .btn-muted { background: #30363d; color: #eef2f6; }
+  </style>
+</head>
+<body>
+  <h1>Freno de Mano</h1>
+  <p>Entorno inicial de práctica para riesgo, stop-loss, breakeven y cabeza fría.</p>
+
+  <div class="panel">
+    <div class="card">
+      <div>Saldo de práctica</div>
+      <strong id="balance">$10,000.00</strong>
+    </div>
+    <div class="card">
+      <div>Cabeza fría</div>
+      <strong id="coldHead">100 / 100</strong>
+    </div>
+    <div class="card">
+      <div>Operaciones</div>
+      <strong id="trades">0</strong>
+    </div>
+  </div>
+
+  <div>
+    <button class="btn-primary" id="btnEnter">Simular entrada (-$150 stop)</button>
+    <button class="btn-warn" id="btnBeEarly">BE prematuro (-8 disp.)</button>
+    <button class="btn-muted" id="btnWait">Esperar setup (+5 disp.)</button>
+  </div>
+
+  <pre id="log" style="margin-top:1rem; background:#161b22; padding:1rem; border-radius:8px;">Listo en servidor local.</pre>
+
+  <script>
+    const state = { balance: 10000, coldHead: 100, trades: 0 };
+    const logEl = document.getElementById("log");
+
+    function render(msg) {
+      document.getElementById("balance").textContent = "$" + state.balance.toFixed(2);
+      document.getElementById("coldHead").textContent = Math.max(0, Math.min(100, state.coldHead)) + " / 100";
+      document.getElementById("trades").textContent = state.trades;
+      if (msg) logEl.textContent = msg + "\n" + logEl.textContent;
+    }
+
+    document.getElementById("btnEnter").onclick = () => {
+      state.trades += 1;
+      state.balance -= 151.20;
+      render("Entrada ejecutada con stop inicial y comisión ($1.20). Resultado: -$151.20");
+    };
+
+    document.getElementById("btnBeEarly").onclick = () => {
+      state.coldHead = Math.max(0, state.coldHead - 8);
+      render("Breakeven adelantado en zona de ruido (-8 disciplina).");
+    };
+
+    document.getElementById("btnWait").onclick = () => {
+      state.coldHead = Math.min(100, state.coldHead + 5);
+      render("Paciencia respetada sin forzar entrada (+5 disciplina).");
+    };
+  </script>
+</body>
+</html>
